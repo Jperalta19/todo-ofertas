@@ -1,0 +1,65 @@
+name: Verificar, descubrir y actualizar ofertas cada hora
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "verify-deals"
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run hourly deal verification & discovery bot
+        env:
+          AMAZON_ACCESS_KEY: ${{ secrets.AMAZON_ACCESS_KEY }}
+          AMAZON_SECRET_KEY: ${{ secrets.AMAZON_SECRET_KEY }}
+          AMAZON_PARTNER_TAG: ${{ secrets.AMAZON_PARTNER_TAG }}
+          KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
+          RAINFOREST_API_KEY: ${{ secrets.RAINFOREST_API_KEY }}
+          EXTRA_DEALS_FEED_URL: ${{ secrets.EXTRA_DEALS_FEED_URL }}
+        run: node scripts/verify-deals.mjs
+
+      - name: Commit updated catalog & version if changed
+        id: commit
+        run: |
+          if git diff --quiet src/data/deals.json public/version.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No deal changes detected."
+          else
+            git config user.name "todo-ofertas-bot"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add src/data/deals.json public/version.json
+            git commit -m "chore(deals): actualización horaria automática"
+            git push origin main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: verify
+    if: needs.verify.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

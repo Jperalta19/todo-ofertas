@@ -1,0 +1,175 @@
+---
+import { withBase } from '../utils/paths';
+
+interface Props {
+  lastBotRun?: string;
+}
+
+const { lastBotRun } = Astro.props;
+const currentVersion = lastBotRun || '2026-11-26T23:00:00.000Z';
+const versionUrl = withBase('version.json');
+const devRefreshUrl = withBase('__bot/refresh');
+---
+
+<div
+  id="update-countdown"
+  data-version={currentVersion}
+  data-version-url={versionUrl}
+  data-dev-refresh-url={devRefreshUrl}
+  title="Cada hora (:00) el bot valida ofertas, borra inexistentes, agrega nuevas y actualiza la página sola"
+  class="pixar-surface inline-flex min-h-[42px] items-center gap-2.5 rounded-full px-4 py-2 text-xs font-bold text-[#e5efff]"
+>
+  <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-sun-400 opacity-75 motion-reduce:hidden"></span>
+    <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-sun-400 shadow-[0_0_8px_#ffd166]"></span>
+  </span>
+
+  <span id="countdown-label" class="whitespace-nowrap text-[#c4d5f2]">
+    Próxima actualización en
+  </span>
+
+  <time
+    id="countdown-time"
+    class="font-display rounded-full bg-[#101e3c]/85 px-2.5 py-0.5 text-[13px] font-bold tracking-wide text-sun-400 tabular-nums shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)]"
+    aria-live="off"
+  >
+    --:--
+  </time>
+</div>
+
+<script>
+  const container = document.querySelector<HTMLElement>('#update-countdown');
+  const timeEl = document.querySelector<HTMLTimeElement>('#countdown-time');
+  const labelEl = document.querySelector<HTMLElement>('#countdown-label');
+
+  if (container && timeEl && labelEl) {
+    const initialVersion = container.dataset.version || '';
+    const versionUrl = container.dataset.versionUrl || '/version.json';
+    const devRefreshUrl = container.dataset.devRefreshUrl || '/__bot/refresh';
+
+    const getNextHourlyTick = (nowMs: number) => {
+      const next = new Date(nowMs);
+      next.setMinutes(0, 0, 0);
+      next.setHours(next.getHours() + 1);
+      return next.getTime();
+    };
+
+    let targetMs = getNextHourlyTick(Date.now());
+    let pollingTimer: number | null = null;
+    let pollAttempts = 0;
+    let lastCheckedVersionAt = Date.now();
+    let updating = false;
+    let reloading = false;
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    async function checkForNewVersion(): Promise<boolean> {
+      if (reloading) return true;
+      lastCheckedVersionAt = Date.now();
+      try {
+        const res = await fetch(`${versionUrl}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data?.updatedAt && data.updatedAt !== initialVersion) {
+          reloading = true;
+          labelEl!.textContent = '¡Ofertas actualizadas! Recargando…';
+          timeEl!.textContent = '↻';
+          window.setTimeout(() => window.location.reload(), 800);
+          return true;
+        }
+      } catch {
+        // Error de red puntual: se reintenta en el siguiente ciclo
+      }
+      return false;
+    }
+
+    async function tryLocalBotRefresh(): Promise<boolean> {
+      try {
+        const res = await fetch(devRefreshUrl, { method: 'POST' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data?.ok) {
+          reloading = true;
+          labelEl!.textContent = '¡Bot completado! Actualizando página…';
+          timeEl!.textContent = '↻';
+          window.setTimeout(() => window.location.reload(), 700);
+          return true;
+        }
+      } catch {
+        // En producción (GitHub Pages) no existe /__bot/refresh: usar polling de version.json
+      }
+      return false;
+    }
+
+    function stopPolling() {
+      if (pollingTimer !== null) {
+        window.clearInterval(pollingTimer);
+        pollingTimer = null;
+      }
+      pollAttempts = 0;
+      updating = false;
+    }
+
+    async function runHourlyCycle() {
+      if (updating || reloading) return;
+      updating = true;
+      labelEl!.textContent = 'Validando y buscando ofertas…';
+      timeEl!.textContent = '00:00';
+
+      // 1) En local (astro dev), dispara Paso 1 + Paso 2 directamente y recarga la página
+      const ranLocally = await tryLocalBotRefresh();
+      if (ranLocally) return;
+
+      // 2) En producción (GitHub Pages), espera a que GitHub Actions publique la nueva versión y recarga sola
+      const runPoll = async () => {
+        pollAttempts++;
+        const updated = await checkForNewVersion();
+        if (updated) {
+          stopPolling();
+          return;
+        }
+        if (pollAttempts >= 16) {
+          stopPolling();
+          targetMs = getNextHourlyTick(Date.now());
+          labelEl!.textContent = 'Próxima actualización en';
+        }
+      };
+
+      await runPoll();
+      if (!reloading && updating) {
+        pollingTimer = window.setInterval(() => {
+          void runPoll();
+        }, 15000);
+      }
+    }
+
+    const tick = () => {
+      if (reloading || updating) return;
+
+      const now = Date.now();
+      const remainingSec = Math.ceil((targetMs - now) / 1000);
+
+      if (remainingSec <= 0) {
+        void runHourlyCycle();
+        return;
+      }
+
+      const minutes = Math.floor(remainingSec / 60);
+      const seconds = remainingSec % 60;
+      const formatted = `${pad(minutes)}:${pad(seconds)}`;
+
+      timeEl.textContent = formatted;
+      timeEl.dateTime = `PT${minutes}M${seconds}S`;
+    };
+
+    // Si vuelves a una pestaña abierta después de varios minutos, revisa y recarga sola si el bot ya publicó cambios
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastCheckedVersionAt > 180000) {
+        void checkForNewVersion();
+      }
+    });
+
+    tick();
+    window.setInterval(tick, 1000);
+  }
+</script>

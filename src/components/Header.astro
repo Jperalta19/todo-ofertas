@@ -1,0 +1,58 @@
+---
+import { withBase } from '../utils/paths';
+
+interface Props {
+  showSearch?: boolean;
+  regionBadge?: string;
+}
+
+const {
+  showSearch = true,
+  regionBadge = '🇩🇴 Hecho para ahorrar en RD',
+} = Astro.props;
+---
+
+<header class="pixar-header sticky top-0 z-30">
+  <div class="mx-auto flex max-w-[1240px] flex-wrap items-center gap-4 px-5 py-4 sm:gap-6 sm:px-6">
+    <a
+      class="font-display group inline-flex items-center gap-2.5 text-[26px] font-bold tracking-[-0.5px] text-white no-underline sm:text-[28px]"
+      href={showSearch ? '#inicio' : withBase('')}
+    >
+      <span
+        aria-hidden="true"
+        class="pixar-btn grid h-10 w-10 place-items-center rounded-[14px] text-base font-bold text-white transition-transform group-hover:rotate-[-6deg]"
+      >
+        %
+      </span>
+      <span class="drop-shadow-[0_2px_4px_rgba(4,10,26,0.5)]">
+        Todo Ofertas<b class="text-coral-500">.</b>
+      </span>
+    </a>
+
+    {showSearch && (
+      <div class="relative w-full md:ml-auto md:w-[390px]">
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-sm opacity-75"
+        >
+          🔎
+        </span>
+        <input
+          id="buscar"
+          type="search"
+          aria-label="Buscar ofertas"
+          placeholder="¿Qué oferta estás buscando?"
+          class="pixar-input w-full rounded-2xl py-3 pr-4 pl-10 text-[13px] font-semibold text-white placeholder-[#96add0] transition-colors focus:border-coral-300"
+        />
+      </div>
+    )}
+
+    <span
+      class={`pixar-surface hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-bold text-[#dbe8ff] lg:inline-flex ${showSearch ? '' : 'ml-auto'}`}
+    >
+      {regionBadge}
+    </span>
+  </div>
+
+  <slot />
+</header>

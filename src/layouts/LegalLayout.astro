@@ -1,0 +1,22 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <Header showSearch={false} />
+  <main class="mx-auto w-full max-w-[860px] flex-1 px-5 py-9 sm:px-6 sm:py-12">
+    <article class="pixar-hero p-7 sm:p-10 [&_h1]:mb-3 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-white [&_h2]:mt-7 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-sun-400 [&_p]:my-3 [&_p]:text-[15px] [&_p]:leading-7 [&_p]:text-[#d8e5fb] [&_a]:font-bold [&_a]:text-coral-300 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-sun-400">
+      <slot />
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>

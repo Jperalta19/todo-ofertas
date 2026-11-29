@@ -1,0 +1,37 @@
+---
+import { withBase } from '../utils/paths';
+---
+
+<footer class="mt-12 border-t border-white/10 bg-[#0b152a]/90 py-9 text-[#b0c4e4] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+  <div class="mx-auto max-w-[1240px] px-5 sm:px-6">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <a class="font-display inline-flex items-center gap-2 text-[22px] font-bold tracking-[-0.5px] text-white no-underline" href={withBase('')}>
+        <span aria-hidden="true" class="pixar-btn grid h-8 w-8 place-items-center rounded-xl text-xs font-bold">
+          %
+        </span>
+        Todo Ofertas<b class="text-coral-500">.</b>
+      </a>
+      <p class="m-0 text-xs leading-[1.8] text-[#a5b9da] sm:text-right">
+        Todo Ofertas - Las ofertas de tus tiendas favoritas en un solo lugar<br />
+        Juan E. Peralta · Santo Domingo, República Dominicana
+      </p>
+    </div>
+
+    <div class="mt-6 flex flex-col justify-between gap-3 border-t border-white/10 pt-5 text-xs leading-relaxed text-[#93a9ce] sm:flex-row sm:items-center">
+      <span>Este sitio puede recibir comisiones por enlaces de afiliados.</span>
+      <nav class="flex flex-wrap items-center gap-2.5" aria-label="Enlaces legales">
+        <a class="font-semibold text-[#dce8ff] no-underline hover:text-sun-400 hover:underline" href={withBase('')}>
+          Inicio
+        </a>
+        <span aria-hidden="true">·</span>
+        <a class="font-semibold text-[#dce8ff] no-underline hover:text-sun-400 hover:underline" href={withBase('privacidad.html')}>
+          Política de Privacidad
+        </a>
+        <span aria-hidden="true">·</span>
+        <a class="font-semibold text-[#dce8ff] no-underline hover:text-sun-400 hover:underline" href={withBase('afiliados.html')}>
+          Aviso de Afiliados
+        </a>
+      </nav>
+    </div>
+  </div>
+</footer>

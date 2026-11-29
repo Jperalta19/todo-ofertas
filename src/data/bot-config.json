@@ -1,0 +1,26 @@
+{
+  "minSavingsPercent": 15,
+  "maxDealsPerCategory": 15,
+  "maxNewDealsPerRun": 25,
+  "removeUnavailable": true,
+  "removeWithoutDiscount": false,
+  "categoryQueries": [
+    { "categoryId": "0", "searchIndex": "Electronics", "keywords": "4K smart tv soundbar deal" },
+    { "categoryId": "1", "searchIndex": "Computers", "keywords": "laptop tablet deal" },
+    { "categoryId": "2", "searchIndex": "Electronics", "keywords": "unlocked smartphone power bank magsafe" },
+    { "categoryId": "3", "searchIndex": "Electronics", "keywords": "noise cancelling headphones wireless earbuds" },
+    { "categoryId": "4", "searchIndex": "Electronics", "keywords": "echo fire tv blink ring smart home" },
+    { "categoryId": "5", "searchIndex": "VideoGames", "keywords": "gaming headset controller nintendo ps5 xbox" },
+    { "categoryId": "6", "searchIndex": "Kitchen", "keywords": "air fryer espresso blender kitchen appliance" },
+    { "categoryId": "7", "searchIndex": "HomeAndKitchen", "keywords": "robot vacuum air purifier home organizer" },
+    { "categoryId": "8", "searchIndex": "HomeAndKitchen", "keywords": "memory foam mattress bed sheets pillows" },
+    { "categoryId": "9", "searchIndex": "ToysAndGames", "keywords": "lego board game kids toy deal" },
+    { "categoryId": "10", "searchIndex": "Fashion", "keywords": "sneakers backpack sunglasses watch" },
+    { "categoryId": "11", "searchIndex": "SportingGoods", "keywords": "dumbbells treadmill fitness tracker yoga mat" },
+    { "categoryId": "12", "searchIndex": "Beauty", "keywords": "skincare serum hair dryer perfume beauty" },
+    { "categoryId": "13", "searchIndex": "PetSupplies", "keywords": "dog bed automatic pet feeder cat litter" },
+    { "categoryId": "14", "searchIndex": "ToolsAndHomeImprovement", "keywords": "cordless drill tool set dewalt milwaukee" },
+    { "categoryId": "15", "searchIndex": "Computers", "keywords": "portable ssd nvme 1tb usb-c hub" },
+    { "categoryId": "16", "searchIndex": "Books", "keywords": "bestseller hardcover book thriller" }
+  ]
+}

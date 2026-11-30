@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import CategoryNav from '../components/CategoryNav.astro';
 import DealCard from '../components/DealCard.astro';
-import UpdateCountdown from '../components/UpdateCountdown.astro';
 import Footer from '../components/Footer.astro';
 import rawCatalog from '../data/deals.json';
 import type { CatalogData } from '../types/deals';
@@ -64,8 +63,6 @@ const maxSavings = allSavings.length > 0 ? Math.max(...allSavings) : 0;
             <span>Explorar ofertas</span>
             <span aria-hidden="true">↓</span>
           </a>
-
-          <UpdateCountdown lastBotRun={meta.lastBotRun} />
         </div>
       </div>
 
